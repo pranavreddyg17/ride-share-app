@@ -1,4 +1,4 @@
-import { getAuthenticatedUser } from '../identity';
+import { getAuthenticatedUser, signInPath } from '../identity';
 import { redirect } from 'next/navigation';
 import { PilotApp } from '../pilot-app';
 import { PublicSite } from '../public-site';
@@ -63,7 +63,20 @@ export default async function Page({
     ].includes(view[0])
   )
     notFound();
-  if (!(await getAuthenticatedUser())) redirect('/login');
+  if (!(await getAuthenticatedUser()))
+    redirect(
+      signInPath(
+        '/' +
+          view.map(encodeURIComponent).join('/') +
+          '?' +
+          new URLSearchParams(
+            Object.entries(query).filter(
+              (entry): entry is [string, string] =>
+                typeof entry[1] === 'string',
+            ),
+          ).toString(),
+      ),
+    );
   return (
     <PilotApp
       initialPage={view[0]}

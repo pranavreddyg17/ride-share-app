@@ -10,5 +10,10 @@ declare namespace Cloudflare {
     KY_JOBS_TOKEN?: string;
     KY_PUBLIC_ORIGIN?: string;
     KY_DONATION_URL?: string;
+    KY_AUTH_PROVIDER?: 'sites' | 'supabase';
+    SUPABASE_URL?: string;
+    SUPABASE_PUBLISHABLE_KEY?: string;
+    KY_EMAIL_APP_ORIGIN?: string;
+    KY_EMAIL_SIGN_IN_READY?: string;
   }
 }

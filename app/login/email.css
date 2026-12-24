@@ -1,0 +1,213 @@
+.login-v2.email-mode {
+  background: #fff;
+  --email-green: #145b4c;
+}
+.email-mode .login-visual {
+  background: #f0f5ec;
+  color: #16362e;
+}
+.email-mode .login-visual .brand-mark {
+  background: #145b4c;
+  color: #fff;
+}
+.email-mode .login-visual .brand strong {
+  color: #16362e;
+}
+.email-mode .login-visual img {
+  mix-blend-mode: multiply;
+}
+.email-mode .login-caption {
+  color: #466550;
+}
+.email-mode .login-panel {
+  padding: 55px clamp(30px, 6vw, 110px);
+  justify-content: center;
+}
+.email-mode .login-panel > a.text-link {
+  color: #53745b;
+  font-size: 14px;
+  text-decoration: none;
+}
+.email-login-eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  color: #4f7a58;
+  font-weight: 600;
+  display: block;
+  margin: 25px 0 22px;
+}
+.email-login h1 {
+  color: #173c32 !important;
+  letter-spacing: -2.8px !important;
+  line-height: 1.05 !important;
+  font-size: clamp(39px, 4vw, 62px) !important;
+  margin-bottom: 25px !important;
+}
+.email-login > p {
+  color: #617169;
+  font-size: 16px;
+  line-height: 1.9;
+  margin-bottom: 30px;
+}
+.email-login form {
+  margin: 30px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.email-login label {
+  font-size: 14px;
+  font-weight: 550;
+  color: #334f40;
+}
+.email-login input {
+  border: 1px solid #cad9cc;
+  border-radius: 8px;
+  padding: 15px 16px;
+  font-size: 16px;
+  color: #1b3d2c;
+  width: 100%;
+  background: #fff;
+}
+.email-login input:focus {
+  outline: 2px solid #72a67c;
+  outline-offset: 2px;
+}
+.email-mode .login-panel .btn.primary {
+  background: #145b4c;
+  border-color: #145b4c;
+  color: #fff;
+  min-height: 52px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+.email-login-note {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid #e1e9df;
+  padding-top: 24px;
+  margin-top: 27px;
+}
+.email-login-note > svg {
+  flex-shrink: 0;
+  color: #44754b;
+  margin-top: 4px;
+}
+.email-login-note p {
+  font-size: 13px;
+  color: #657364;
+  line-height: 1.9;
+  margin: 0;
+}
+.email-login a {
+  color: #1b664f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.email-login .email-login-privacy {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #758071;
+  margin-top: 25px;
+}
+.email-login-sent {
+  background: #eff6e8;
+  border: 1px solid #d6e6cd;
+  border-radius: 12px;
+  padding: 26px;
+  margin-top: 30px;
+}
+.email-login-sent > span {
+  background: #d7e8c8;
+  color: #2b6741;
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+}
+.email-login-sent h2 {
+  font-size: 26px;
+  color: #24573c;
+  margin-bottom: 12px;
+  letter-spacing: -1px;
+}
+.email-login-sent p {
+  font-size: 14px;
+  color: #567255;
+  line-height: 1.8;
+}
+.email-login-sent button {
+  font-size: 13px;
+  color: #306646;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.email-login .email-login-error {
+  color: #a03735;
+  background: #fff4f3;
+  border: 1px solid #efd5d0;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.email-login .email-login-setup {
+  padding: 15px;
+  background: #f4f6ed;
+  border: 1px solid #e0e4d1;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.email-mode .email-account h1 {
+  font-size: 42px;
+  line-height: 1.1;
+  letter-spacing: -2px;
+  margin-top: 25px;
+}
+.email-account > p {
+  color: #617169;
+  line-height: 1.8;
+  font-size: 15px;
+}
+.email-account .btn {
+  border-radius: 8px;
+}
+.email-account .email-user-address {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: #5a7362;
+  margin-top: 25px;
+}
+@media (max-width: 700px) {
+  .email-mode .login-panel {
+    padding: 32px 25px 45px;
+  }
+  .email-mode .login-visual {
+    min-height: 0;
+  }
+  .email-login-eyebrow {
+    font-size: 10px;
+    margin-top: 18px;
+  }
+  .email-login h1 {
+    font-size: 42px !important;
+  }
+  .email-login > p {
+    font-size: 15px;
+  }
+  .email-mode .login-panel > a.text-link {
+    font-size: 13px;
+  }
+  .email-login-note p {
+    font-size: 13px;
+  }
+  .email-login-privacy {
+    font-size: 12px;
+  }
+}

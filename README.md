@@ -8,6 +8,12 @@ It is designed for a small supervised launch: coordinators run dispatch, familie
 
 > **Pilot scope:** This is a mobile-friendly web application for supervised community transportation. It is not a replacement for commercial rideshare infrastructure, emergency services, or adult safety review.
 
+## Email sign-in update
+
+The app has a KineticYouth email sign-in page at https://kinetic-youth.realestatedealpipeline.workers.dev/login. Its separate Supabase Auth project verifies email identity; pilot membership and ride data remain in D1. Public email delivery is not enabled yet because no email sender/domain has been configured. The sign-in form clearly shows that the pilot is opening soon.
+
+See [EMAIL_AUTH_SETUP.md](docs/EMAIL_AUTH_SETUP.md) for the remaining provider setup, callback configuration, runtime controls, and tests. ChatGPT identity is retained only for the legacy Sites deployment; app-entry routes there redirect to the standalone email app after publishing this update.
+
 ## Published MVP
 
 See [MVP_HANDOFF.md](docs/MVP_HANDOFF.md) for the public website, practice walkthrough, organization role, Double-Lock requirements, donation setup, deployment notes, and launch limitations. The PDF/DOCX attachments were unavailable at their supplied paths; this implementation follows the pasted brief.

@@ -1,5 +1,15 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import {
+  emailAuthClient,
+  emailAuthEnabled,
+  emailAuthConfigured,
+} from '@/lib/email-auth';
+import {
+  hasAuthCookie,
+  safeAuthReturn,
+  verifiedEmailIdentity,
+} from '@/lib/email-auth-policy';
 
 export type AuthenticatedUser = {
   userId: string;
@@ -22,6 +32,18 @@ const CALLBACK_PATH = '/callback';
 
 export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
   const requestHeaders = await headers();
+  if (emailAuthEnabled()) {
+    if (
+      !emailAuthConfigured() ||
+      !hasAuthCookie(requestHeaders.get('cookie') ?? '')
+    )
+      return null;
+    const auth = emailAuthClient(
+      new Request('https://kinetic.local', { headers: requestHeaders }),
+    );
+    const { data, error } = await auth.client.auth.getUser();
+    return error ? null : verifiedEmailIdentity(data.user);
+  }
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
   if (!userId || !email) return null;
@@ -50,6 +72,8 @@ export async function requireAuthenticatedUser(
 }
 
 export function signInPath(returnTo: string): string {
+  if (emailAuthEnabled())
+    return '/login?return_to=' + encodeURIComponent(safeAuthReturn(returnTo));
   return (
     SIGN_IN_PATH +
     '?return_to=' +

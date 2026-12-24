@@ -183,6 +183,7 @@ export function PilotApp({
                 Account & sign-in
                 <ArrowRight size={16} />
               </Link>
+              <Link className="btn" href="/contact">Contact the coordinator</Link>
             </div>
           )}
         </div>

@@ -1,5 +1,7 @@
 # KineticYouth MVP handoff
 
+> Email sign-in update: [EMAIL_AUTH_SETUP.md](EMAIL_AUTH_SETUP.md) supersedes the original ChatGPT sign-in instructions below. The new standalone KineticYouth email page is hosted, with public email delivery pending sender setup.
+
 The supplied GitHub application is the base of this MVP. It retains React/Vinext, Cloudflare Workers, and D1 rather than migrating the existing backend to Supabase. Hosting is through the Sites plugin. No paid provider was enrolled and no donor card information is collected.
 
 ## Scope and source material

@@ -23,6 +23,7 @@ export default defineConfig(async () => {
   process.env.MINIFLARE_REGISTRY_PATH ??= '.wrangler/registry';
 
   const { cloudflare } = await import('@cloudflare/vite-plugin');
+  const standalone = process.env.KY_DEPLOY_TARGET === 'standalone';
 
   return {
     // Export-only workbook APIs use ExcelJS's browser bundle. This keeps file
@@ -35,10 +36,12 @@ export default defineConfig(async () => {
     css: { postcss: { plugins: [tailwindcss()] } },
     plugins: [
       vinext(),
-      sites(),
+      ...(!standalone ? [sites()] : []),
       cloudflare({
         viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
-        config: localBindingConfig,
+        ...(standalone
+          ? { configPath: 'wrangler.production.jsonc' }
+          : { config: localBindingConfig }),
       }),
     ],
   };

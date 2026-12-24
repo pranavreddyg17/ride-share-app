@@ -629,7 +629,7 @@ export function PublicSite({
       </a>
       <div className="ky-pilot-strip">
         A community in motion. <span>Explore the North Texas pilot.</span>
-        <a href="/login">Try the practice app</a>
+        <a href="/login?return_to=%2F%3Fmode%3Dpractice%26viewAs%3Dfamily">Try the practice app</a>
       </div>
       <header className="ky-header">
         <div className="ky-wrap">
@@ -708,7 +708,7 @@ export function PublicSite({
                       is by invitation.
                     </p>
                   </div>
-                  <a className="ky-button" href="/login">
+                  <a className="ky-button" href="/login?return_to=%2F%3Fmode%3Dpractice%26viewAs%3Dfamily">
                     Explore the practice app
                   </a>
                 </section>
@@ -915,7 +915,7 @@ export function PublicSite({
                 </p>
                 <h2>Pilot records and access</h2>
                 <p>
-                  Sign-in uses ChatGPT identity. Only coordinator-approved
+                  Sign-in verifies your email. Only coordinator-approved
                   accounts can access live pilot records. The app stores
                   guardian consent and contacts, student and driver register
                   information, ride records, latest active location, safety
@@ -941,7 +941,7 @@ export function PublicSite({
                 </p>
                 <h2>Hosting and service providers</h2>
                 <p>
-                  The site is hosted through ChatGPT Sites on Cloudflare.
+                  Cloudflare hosts this website. Supabase provides email sign-in for the KineticYouth app.
                   Optional mapping, text messaging, and hosted donations involve
                   their respective providers when configured. The FAQ helper
                   searches the published FAQs in your browser and does not send

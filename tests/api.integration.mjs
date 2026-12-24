@@ -25,7 +25,7 @@ function sql(command) {
       'DB',
       '--local',
       '--config',
-      'wrangler.local.json',
+      process.env.KY_TEST_CONFIG ?? 'wrangler.local.json',
       '--persist-to',
       persist,
       '--command',

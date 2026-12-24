@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kinetic-youth",
+  "account_id": "86c05fc0560e8aecc726b9762192ac5d",
+  "main": "vinext/server/fetch-handler",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": {"enabled":true},
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "kinetic-youth-email",
+    "database_id": "7e0dc79c-b2d4-4ec3-922a-4a7d283c0a27",
+    "migrations_dir": "drizzle"
+  }],
+  "vars": {
+    "KY_AUTH_PROVIDER": "supabase",
+    "KY_EMAIL_SIGN_IN_READY": "false",
+    "SUPABASE_URL": "https://lnijdnayfmavfyzacfff.supabase.co"
+  }
+}
