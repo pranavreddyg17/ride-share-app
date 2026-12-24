@@ -719,6 +719,7 @@ function RecordDialog({
               items={[
                 { value: 'family', label: 'Family / guardian' },
                 { value: 'driver', label: 'Driver' },
+                { value: 'organization', label: 'Receiving organization' },
                 { value: 'admin', label: 'Administrator' },
               ]}
             />
@@ -732,10 +733,14 @@ function RecordDialog({
                 items={
                   member.role === 'driver'
                     ? state.drivers.map((d) => ({ value: d.id, label: d.name }))
-                    : state.families.map((f) => ({
-                        value: f.id,
-                        label: f.guardian + ' · ' + f.student,
-                      }))
+                    : member.role === 'organization'
+                      ? state.anchors
+                          .filter((a) => a.active)
+                          .map((a) => ({ value: a.id, label: a.name }))
+                      : state.families.map((f) => ({
+                          value: f.id,
+                          label: f.guardian + ' · ' + f.student,
+                        }))
                 }
               />
             </Field>

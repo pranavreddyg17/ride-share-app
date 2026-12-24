@@ -1,4 +1,5 @@
 'use client';
+import { InquiryInbox } from './inquiries';
 import Link from 'next/link';
 import { useState, useEffect, useCallback } from 'react';
 import {
@@ -496,6 +497,7 @@ export function Settings({
           </div>
         </TabsContent>
         <TabsContent value="access">
+          <InquiryInbox state={state} />
           <section className="panel settings-card">
             <div className="section-head">
               <h2>Account access</h2>

@@ -1,4 +1,4 @@
-import { ApiError, now, uid, type Context } from '../runtime';
+import { ApiError, db, now, uid, type Context } from '../runtime';
 import { requireRole, canSeeRide } from '../auth';
 import { txt, number } from '../validation';
 import { record, save, saveRide, audit } from '../repository';
@@ -30,6 +30,19 @@ export async function ridesCommand(c: Context, body: Record<string, unknown>) {
     );
     if (!pickupSnapshot.active || !dropoffSnapshot.active)
       throw new ApiError(409, 'Choose active pickup locations.');
+    if (
+      !c.demo &&
+      !(await db()
+        .prepare(
+          "SELECT email FROM members WHERE role='organization' AND record_id=? LIMIT 1",
+        )
+        .bind(dropoffId)
+        .first())
+    )
+      throw new ApiError(
+        409,
+        'This destination needs approved receiving staff before rides can be requested. Ask the coordinator to add an organization account.',
+      );
     const scheduledAt = txt(body.scheduledAt);
     if (!parseInstant(scheduledAt))
       throw new ApiError(400, 'Pickup time must include its timezone.');
@@ -179,6 +192,44 @@ export async function ridesCommand(c: Context, body: Record<string, unknown>) {
       r.otp = null;
       r.otpExpiresAt = null;
       message = 'Pickup verified. The ride has started.';
+    } else if (action === 'release-dropoff-key') {
+      requireRole(c, 'organization');
+      if (r.status !== 'in_progress' || !r.startedAt)
+        throw new ApiError(409, 'Pickup must be verified before drop-off.');
+      if (body.confirmed !== true)
+        throw new ApiError(
+          400,
+          'Confirm the student is with the receiving adult.',
+        );
+      const { data: destination } = await record<Anchor>(
+        c,
+        'anchors',
+        r.dropoffId,
+      );
+      if (!destination.active)
+        throw new ApiError(
+          409,
+          'This organization is not an approved active meeting point.',
+        );
+      if (
+        r.dropoffOtp &&
+        r.dropoffOtpExpiresAt &&
+        r.dropoffOtpExpiresAt > now() &&
+        (r.dropoffOtpAttempts ?? 0) < 5
+      )
+        throw new ApiError(
+          409,
+          'A Key 2 is already active. Give the current key to the assigned driver.',
+        );
+      const buffer = new Uint32Array(1);
+      crypto.getRandomValues(buffer);
+      r.dropoffOtp = String(buffer[0] % 1000000).padStart(6, '0');
+      r.dropoffOtpExpiresAt = new Date(Date.now() + 15 * 60000).toISOString();
+      r.dropoffOtpAttempts = 0;
+      r.dropoffVerifiedAt = now();
+      r.dropoffVerifiedBy = c.email;
+      message =
+        'Receiving organization confirmed student arrival and released Key 2.';
     } else if (action === 'complete') {
       requireRole(c, 'driver');
       if (r.status !== 'in_progress')
@@ -194,11 +245,12 @@ export async function ridesCommand(c: Context, body: Record<string, unknown>) {
         throw new ApiError(409, (error as Error).message);
       }
       const gps = c.demo ? undefined : await requireProximity(c, r, 'dropoff');
+      await verifyDropoffKey(c, r, version, body.dropoffOtp);
       r.status = 'completed';
       r.completedAt = confirmedAt;
       r.completionMethod = c.demo ? 'practice' : 'driver_gps';
       r.completion = { recordedAt, recordedBy: c.email, gps };
-      message = 'Drop-off confirmed. Ride completed.';
+      message = 'Key 2 verified. Double-Lock handoff complete.';
     } else if (action === 'admin-complete') {
       requireRole(c, 'admin');
       if (r.status !== 'in_progress' || !r.startedAt)
@@ -223,6 +275,7 @@ export async function ridesCommand(c: Context, body: Record<string, unknown>) {
       } catch (error) {
         throw new ApiError(400, (error as Error).message);
       }
+      await verifyDropoffKey(c, r, version, body.dropoffOtp);
       r.status = 'completed';
       r.completedAt = completedAt;
       r.completionMethod = 'coordinator_verified';
@@ -278,6 +331,40 @@ export async function ridesCommand(c: Context, body: Record<string, unknown>) {
     };
   }
   throw new ApiError(400, 'Unknown operation.');
+}
+async function verifyDropoffKey(
+  c: Context,
+  r: Ride,
+  version: number,
+  value: unknown,
+) {
+  if (!r.dropoffVerifiedAt || !r.dropoffOtp)
+    throw new ApiError(
+      409,
+      'The receiving organization must confirm the student arrived and release Key 2 first.',
+    );
+  if ((r.dropoffOtpAttempts ?? 0) >= 5)
+    throw new ApiError(
+      429,
+      'Key 2 is locked. Ask the receiving organization to issue a new key.',
+    );
+  if (!r.dropoffOtpExpiresAt || r.dropoffOtpExpiresAt <= now())
+    throw new ApiError(
+      410,
+      'Key 2 expired. Ask the receiving organization to issue a new key.',
+    );
+  const key = txt(value, 6, 6);
+  r.dropoffOtpAttempts = (r.dropoffOtpAttempts ?? 0) + 1;
+  if (key !== r.dropoffOtp) {
+    await save(c, 'rides', r.id, r, version);
+    await audit(c, 'A drop-off Key 2 attempt was rejected.', 'ride', r.id);
+    throw new ApiError(
+      400,
+      `Incorrect Key 2. ${5 - r.dropoffOtpAttempts} attempts left.`,
+    );
+  }
+  r.dropoffOtp = null;
+  r.dropoffOtpExpiresAt = null;
 }
 async function requireProximity(
   c: Context,

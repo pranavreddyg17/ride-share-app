@@ -92,8 +92,8 @@ export async function endpointChecks({
       const res = await fetch(base + '/api/' + path + '?mode=pilot', {
         method,
         headers: {
-          'x-ky-authenticated-user-id': auditAdmin.id,
-          'x-ky-authenticated-user-email': auditAdmin.email,
+          'oai-authenticated-user-id': auditAdmin.id,
+          'oai-authenticated-user-email': auditAdmin.email,
           Connection: 'close',
         },
       });
@@ -151,8 +151,8 @@ export async function endpointChecks({
     const result = await fetch(base + '/api/state?mode=pilot', {
       method: 'POST',
       headers: {
-        'x-ky-authenticated-user-id': auditAdmin.id,
-        'x-ky-authenticated-user-email': auditAdmin.email,
+        'oai-authenticated-user-id': auditAdmin.id,
+        'oai-authenticated-user-email': auditAdmin.email,
         'Content-Type': type,
         'Idempotency-Key': crypto.randomUUID(),
         Connection: 'close',
@@ -488,7 +488,7 @@ export async function endpointChecks({
   );
   const practiceMap = await get(auditAdmin, '/api/map-config?mode=practice');
   check('practice map configuration succeeds without production secrets', () =>
-    assert.match(practiceMap.url, /openstreetmap/),
+    assert.equal(practiceMap.url, null),
   );
   state = await snapshot();
   const inactive = state.anchors.find((p) => p.id === point.id);
@@ -573,8 +573,8 @@ export async function endpointChecks({
   );
   const report = await fetch(base + '/api/reports?mode=pilot&query=' + id, {
     headers: {
-      'x-ky-authenticated-user-id': auditAdmin.id,
-      'x-ky-authenticated-user-email': auditAdmin.email,
+      'oai-authenticated-user-id': auditAdmin.id,
+      'oai-authenticated-user-email': auditAdmin.email,
       Connection: 'close',
     },
   });

@@ -45,6 +45,7 @@ export async function executeMutation(
     'refresh-code',
     'verify',
     'complete',
+    'release-dropoff-key',
     'admin-complete',
     'cancel',
     'sos',
@@ -103,7 +104,7 @@ export async function executeMutation(
       !(e instanceof ApiError) ||
       !c.writes.length ||
       body.op !== 'ride.action' ||
-      body.action !== 'verify' ||
+      !['verify', 'complete', 'admin-complete'].includes(String(body.action)) ||
       e.status !== 400
     )
       throw e;

@@ -1,3 +1,4 @@
+import { mvpChecks } from './mvp-checks.mjs';
 import assert from 'node:assert/strict';
 import { creditChecks } from './credit-checks.mjs';
 import { endpointChecks } from './endpoint-checks.mjs';
@@ -52,6 +53,10 @@ const familyUser = {
   id: 'family-' + run,
   email: `family-${run}@ky-test.example`,
 };
+const organizationUser = {
+  id: 'org-' + run,
+  email: `org-${run}@ky-test.example`,
+};
 const stranger = {
   id: 'stranger-' + run,
   email: `stranger-${run}@ky-test.example`,
@@ -68,8 +73,8 @@ async function req(user, path = '/api/state?mode=pilot', body, extra = {}) {
       Connection: 'close',
       ...(user
         ? {
-            'x-ky-authenticated-user-id': user.id,
-            'x-ky-authenticated-user-email': user.email,
+            'oai-authenticated-user-id': user.id,
+            'oai-authenticated-user-email': user.email,
           }
         : {}),
       ...(requestBody
@@ -339,6 +344,13 @@ await post(admin, { op: 'anchor.save', data: anchor2 });
 s = await read(admin);
 const a = s.anchors.find((a) => a.name === anchor1.name),
   b = s.anchors.find((a) => a.name === anchor2.name);
+await post(admin, {
+  op: 'member.add',
+  email: organizationUser.email,
+  role: 'organization',
+  recordId: b.id,
+  name: 'Test Receiving Organization',
+});
 const scheduled = () => new Date(Date.now() + 30 * 60000).toISOString();
 const booking = {
   op: 'ride.create',
@@ -748,7 +760,54 @@ await post(admin, {
   id: event.id,
   note: 'Test request resolved',
 });
-await post(driverUser, { op: 'ride.action', id, action: 'complete' });
+await post(
+  driverUser,
+  { op: 'ride.action', id, action: 'complete' },
+  409,
+  'Key 2 required after GPS check',
+);
+await post(organizationUser, {
+  op: 'ride.action',
+  id,
+  action: 'release-dropoff-key',
+  confirmed: true,
+});
+let key2 = (await read(organizationUser)).rides.find(
+  (r) => r.id === id,
+).dropoffOtp;
+assert.match(key2, /^\d{6}$/);
+assert.equal(
+  (await read(driverUser)).rides.find((r) => r.id === id).dropoffOtp,
+  null,
+);
+const mvp = await mvpChecks({
+  base,
+  req,
+  admin,
+  driverUser,
+  familyUser,
+  organizationUser,
+  id,
+  key2,
+  post,
+  read,
+  sql,
+});
+checks += mvp.checks;
+key2 = mvp.key2;
+await post(driverUser, {
+  op: 'location',
+  id,
+  lat: b.lat,
+  lng: b.lng,
+  accuracy: 8,
+});
+await post(driverUser, {
+  op: 'ride.action',
+  id,
+  action: 'complete',
+  dropoffOtp: key2,
+});
 assert.equal(
   (await read(driverUser)).families.find((f) => f.id === family.id).phone,
   '',
@@ -886,6 +945,15 @@ for (const [extra, label] of [
     'coordinator recovery ' +
       (typeof label === 'string' ? label : 'invalid input'),
   );
+await post(organizationUser, {
+  op: 'ride.action',
+  id: recoveryId,
+  action: 'release-dropoff-key',
+  confirmed: true,
+});
+recoveryPayload.dropoffOtp = (await read(organizationUser)).rides.find(
+  (r) => r.id === recoveryId,
+).dropoffOtp;
 const recoveryKey = crypto.randomUUID();
 const recoveryAttempts = await Promise.all([
   req(admin, undefined, recoveryPayload, { 'Idempotency-Key': recoveryKey }),
@@ -1268,8 +1336,8 @@ for (const page of [
 ]) {
   const res = await fetch(base + page, {
     headers: {
-      'x-ky-authenticated-user-id': admin.id,
-      'x-ky-authenticated-user-email': admin.email,
+      'oai-authenticated-user-id': admin.id,
+      'oai-authenticated-user-email': admin.email,
     },
   });
   assert.equal(res.status, 200, `render ${page}`);

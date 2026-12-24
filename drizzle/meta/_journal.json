@@ -22,6 +22,13 @@
       "when": 1788898300783,
       "tag": "0002_clever_golden_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798081540680,
+      "tag": "0003_shocking_zodiak",
+      "breakpoints": true
     }
   ]
 }

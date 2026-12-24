@@ -8,10 +8,17 @@ It is designed for a small supervised launch: coordinators run dispatch, familie
 
 > **Pilot scope:** This is a mobile-friendly web application for supervised community transportation. It is not a replacement for commercial rideshare infrastructure, emergency services, or adult safety review.
 
+## Published MVP
+
+See [MVP_HANDOFF.md](docs/MVP_HANDOFF.md) for the public website, practice walkthrough, organization role, Double-Lock requirements, donation setup, deployment notes, and launch limitations. The PDF/DOCX attachments were unavailable at their supplied paths; this implementation follows the pasted brief.
+
+The public site is at `/`. The app uses `/?mode=practice` or `/?mode=pilot`. Public donations remain pending until a verified hosted checkout is configured. No real student ride program should start before the operational rehearsal and onboarding in the runbook.
+
 ## What it does
 
 - **Coordinator workspace** — manage driver and family registers, meeting points, ride assignments, help requests, activity logs, access grants, and service-hour reviews.
 - **Family workspace** — request rides, view the route and driver status, receive a one-time pickup code, and follow progress during an active trip.
+- **Organization workspace** — expected students for an approved meeting point, arrival confirmation, and server-generated Key 2.
 - **Driver workspace** — review assignments, publish foreground location while driving, verify pickup, finish the ride, and view approved volunteer hours.
 - **Trackable ride records** — captures the schedule, assignment, arrival, pickup verification, drop-off, completion evidence, and the activity history for each ride.
 - **Service-hour records** — suggests service time from arrival at pickup through drop-off, including waiting. Only a coordinator-approved review contributes to totals.
@@ -21,7 +28,7 @@ It is designed for a small supervised launch: coordinators run dispatch, familie
 
 Real pilot access is invitation-only. A coordinator grants each approved admin, driver, or family member a role. The application checks that role and its linked record on every request.
 
-- Pickup codes are single-use, time-limited, and limited to the assigned family and driver.
+- Both pickup and drop-off codes are single-use, time-limited, and limited to the assigned family and driver.
 - Driver and guardian contact details are only shown for accepted or active trips.
 - GPS updates are accepted only from the assigned approved driver and are validated for freshness, accuracy, and agreed meeting-point proximity.
 - An exceptional coordinator close requires a verified time, verification source, a written reason, and an explicit student-arrival confirmation.

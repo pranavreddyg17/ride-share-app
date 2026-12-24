@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/postcss';
 import vinext from 'vinext';
 import { defineConfig } from 'vite';
+import { sites } from './scripts/vite/sites-vite-plugin';
 
 const LOCAL_DATABASE_ID = '00000000-0000-4000-8000-000000000000';
 
@@ -24,9 +25,17 @@ export default defineConfig(async () => {
   const { cloudflare } = await import('@cloudflare/vite-plugin');
 
   return {
+    // Export-only workbook APIs use ExcelJS's browser bundle. This keeps file
+    // system / S3 ZIP readers out of the Worker while preserving XLSX output.
+    resolve: {
+      alias: [
+        { find: /^exceljs$/, replacement: 'exceljs/dist/exceljs.min.js' },
+      ],
+    },
     css: { postcss: { plugins: [tailwindcss()] } },
     plugins: [
       vinext(),
+      sites(),
       cloudflare({
         viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
         config: localBindingConfig,

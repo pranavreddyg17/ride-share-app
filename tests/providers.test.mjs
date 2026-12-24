@@ -87,7 +87,7 @@ test('browser map configuration refuses secret or missing tokens', () => {
     mapConfiguration(false, 'pk.public').url,
     /mapbox.*access_token=pk.public/,
   );
-  assert.match(mapConfiguration(true, 'sk.secret').url, /openstreetmap/);
+  assert.equal(mapConfiguration(true, 'sk.secret').url, null);
 });
 test('SMS acceptance is not presented as delivery and carries consented destination', async () => {
   const result = await sendSms(

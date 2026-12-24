@@ -4,10 +4,10 @@ import { postMutation } from '@/lib/client-api';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Check, AlertCircle, X, ArrowRight } from 'lucide-react';
 import { Shell } from './shell';
-import { Pick } from './controls';
 import { Dashboard } from './dashboard';
 import { ServiceHours } from './service-hours';
 import { ConsumerHome } from './consumer';
+import { OrganizationHome } from './organization';
 import { DriverRegister, FamilyRegister, Anchors } from './registers';
 import { Rides } from './rides';
 import { Safety, Availability, DriverProfile, Settings } from './operations';
@@ -37,7 +37,15 @@ export function PilotApp({
       const p = new URLSearchParams(location.search);
       setDemo(p.get('mode') === 'practice');
       const r = p.get('viewAs');
-      setRole(r === 'driver' ? 'driver' : r === 'admin' ? 'admin' : 'family');
+      setRole(
+        r === 'driver'
+          ? 'driver'
+          : r === 'admin'
+            ? 'admin'
+            : r === 'organization'
+              ? 'organization'
+              : 'family',
+      );
       const parts = location.pathname.split('/').filter(Boolean);
       setPage(parts[0] ?? 'overview');
       setSelected(parts[0] === 'rides' ? parts[1] : undefined);
@@ -202,16 +210,17 @@ export function PilotApp({
       }}
       roleControl={
         demo ? (
-          <Pick
-            label="Practice view"
+          <select
+            aria-label="Practice view"
+            className="practice-role-select"
             value={role}
-            onChange={changeRole}
-            items={[
-              { value: 'admin', label: 'Admin view' },
-              { value: 'driver', label: 'Driver view' },
-              { value: 'family', label: 'Family view' },
-            ]}
-          />
+            onChange={(event) => changeRole(event.target.value)}
+          >
+            <option value="admin">Admin view</option>
+            <option value="driver">Driver view</option>
+            <option value="family">Family view</option>
+            <option value="organization">Organization view</option>
+          </select>
         ) : (
           <span className="badge green">{realRole} · Pilot</span>
         )
@@ -257,6 +266,8 @@ export function PilotApp({
           {visiblePage === 'overview' &&
             (data?.role === 'admin' ? (
               <Dashboard {...props} />
+            ) : data?.role === 'organization' ? (
+              <OrganizationHome state={data} commit={commit} />
             ) : (
               <ConsumerHome {...props} commit={commit} />
             ))}{' '}

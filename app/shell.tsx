@@ -142,23 +142,25 @@ export function Shell({
             <span>ky</span>kinetic youth
           </button>
           <nav className="consumer-nav" aria-label="Main navigation">
-            {(role === 'driver'
-              ? [
-                  { id: 'overview', label: 'Drive', I: CarFront },
-                  { id: 'rides', label: 'Activity', I: ClockIcon },
-                  {
-                    id: 'availability',
-                    label: 'Availability',
-                    I: CalendarDays,
-                  },
-                  { id: 'profile', label: 'Account', I: Users },
-                  { id: 'hours', label: 'Service hours', I: GraduationCap },
-                ]
-              : [
-                  { id: 'overview', label: 'Ride', I: CarFront },
-                  { id: 'rides', label: 'Activity', I: ClockIcon },
-                  { id: 'family', label: 'Family', I: Users },
-                ]
+            {(role === 'organization'
+              ? [{ id: 'overview', label: 'Expected students', I: Users }]
+              : role === 'driver'
+                ? [
+                    { id: 'overview', label: 'Drive', I: CarFront },
+                    { id: 'rides', label: 'Activity', I: ClockIcon },
+                    {
+                      id: 'availability',
+                      label: 'Availability',
+                      I: CalendarDays,
+                    },
+                    { id: 'profile', label: 'Account', I: Users },
+                    { id: 'hours', label: 'Service hours', I: GraduationCap },
+                  ]
+                : [
+                    { id: 'overview', label: 'Ride', I: CarFront },
+                    { id: 'rides', label: 'Activity', I: ClockIcon },
+                    { id: 'family', label: 'Family', I: Users },
+                  ]
             ).map((n) => (
               <button
                 key={n.id}

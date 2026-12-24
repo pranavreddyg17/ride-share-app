@@ -15,6 +15,7 @@ const pages: Record<Role, readonly string[]> = {
   admin: ADMIN_NAV.map((item) => item.id),
   driver: ['overview', 'rides', 'availability', 'profile', 'safety', 'hours'],
   family: ['overview', 'rides', 'family', 'anchors', 'safety'],
+  organization: ['overview'],
 };
 export function visiblePage(page: string, role: Role): string {
   const canonical =

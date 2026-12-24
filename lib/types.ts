@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'driver' | 'family';
+export type Role = 'admin' | 'driver' | 'family' | 'organization';
 export type RideStatus =
   | 'pending'
   | 'accepted'
@@ -98,6 +98,11 @@ export interface Ride {
   otp: string | null;
   otpExpiresAt: string | null;
   otpAttempts: number;
+  dropoffOtp?: string | null;
+  dropoffOtpExpiresAt?: string | null;
+  dropoffOtpAttempts?: number;
+  dropoffVerifiedAt?: string | null;
+  dropoffVerifiedBy?: string | null;
   lat: number | null;
   lng: number | null;
   locationAt: string | null;

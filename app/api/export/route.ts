@@ -31,6 +31,8 @@ export const GET = withApiLog(async function GET(req: Request) {
       if (row.kind === 'rides') {
         data.otp = null;
         data.otpExpiresAt = null;
+        data.dropoffOtp = null;
+        data.dropoffOtpExpiresAt = null;
       }
       return { kind: row.kind, id: row.id, data };
     });

@@ -58,12 +58,25 @@ export async function accessCommand(c: Context, body: Record<string, unknown>) {
     c.entityKind = 'members';
     c.entityId = e;
     const role = txt(body.role);
-    if (!['admin', 'driver', 'family'].includes(role))
+    if (!['admin', 'driver', 'family', 'organization'].includes(role))
       throw new ApiError(400, 'Choose a valid role.');
     let recordId: string | null = null;
     if (role !== 'admin') {
       recordId = txt(body.recordId);
-      await record(c, role === 'driver' ? 'drivers' : 'families', recordId);
+      const linked = await record<{ active?: boolean }>(
+        c,
+        role === 'driver'
+          ? 'drivers'
+          : role === 'organization'
+            ? 'anchors'
+            : 'families',
+        recordId,
+      );
+      if (role === 'organization' && !linked.data.active)
+        throw new ApiError(
+          409,
+          'Approve an active public meeting point before granting organization access.',
+        );
     }
     if (
       role === 'driver' &&

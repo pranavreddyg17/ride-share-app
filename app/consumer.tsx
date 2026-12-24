@@ -355,6 +355,7 @@ export function TripScreen({
   const [road, setRoad] = useState<RoadRoute | null>(null),
     [eta, setEta] = useState<number | null>(null),
     [otp, setOtp] = useState(''),
+    [dropoffOtp, setDropoffOtp] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [tracking, setTracking] = useState<'off' | 'device' | 'simulation'>('off'),
@@ -823,10 +824,29 @@ export function TripScreen({
                     <Navigation />
                     Navigate to destination
                   </a>
+                  <label className="key2-label" htmlFor="dropoff-key">
+                    Key 2 from the receiving adult
+                  </label>
+                  <input
+                    id="dropoff-key"
+                    className="key2-input"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={dropoffOtp}
+                    maxLength={6}
+                    placeholder="6-digit key"
+                    onChange={(e) =>
+                      setDropoffOtp(e.target.value.replace(/\D/g, ''))
+                    }
+                  />
+                  <p className="fine-print">
+                    The organization releases this key after confirming the
+                    student is with them.
+                  </p>
                   <button
                     className="ride-button"
-                    disabled={busy}
-                    onClick={() => action('complete')}
+                    disabled={busy || dropoffOtp.length !== 6}
+                    onClick={() => action('complete', { dropoffOtp })}
                   >
                     Complete ride
                     <Check />

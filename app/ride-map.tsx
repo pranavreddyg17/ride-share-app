@@ -51,7 +51,7 @@ export function RideMap({
         signal: abort.signal,
       }).then(async (res) => {
         const config = (await res.json()) as {
-          url: string;
+          url: string | null;
           attribution: string;
           error?: string;
         };
@@ -67,17 +67,19 @@ export function RideMap({
           .setView([33.035, -97.06], 12);
         map.current = instance;
         lib.control.zoom({ position: 'topright' }).addTo(instance);
-        lib
-          .tileLayer(config.url, {
-            maxZoom: 19,
-            attribution: config.attribution,
-          })
-          .on('tileerror', () =>
-            setError(
-              'The map is unavailable. Your ride details are still here.',
-            ),
-          )
-          .addTo(instance);
+        if (config.url)
+          lib
+            .tileLayer(config.url, {
+              maxZoom: 19,
+              attribution: config.attribution,
+            })
+            .on('tileerror', () =>
+              setError(
+                'The map is unavailable. Your ride details are still here.',
+              ),
+            )
+            .addTo(instance);
+        else instance.attributionControl.addAttribution(config.attribution);
         pins.current = lib.layerGroup().addTo(instance);
         observer = new ResizeObserver(() => instance.invalidateSize());
         observer.observe(node.current);
@@ -248,6 +250,11 @@ export function RideMap({
         ref={node}
         aria-label={ride || preview ? 'Ride route map' : 'Community anchor map'}
       />
+      {demo && !error && (
+        <output className="practice-map-note">
+          Practice route diagram · Basemap not connected
+        </output>
+      )}
       {error && <output className="map-overlay">{error}</output>}
     </div>
   );

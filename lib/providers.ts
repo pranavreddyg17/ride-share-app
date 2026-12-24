@@ -4,8 +4,8 @@ export function mapConfiguration(demo: boolean, publicToken?: string) {
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
   if (demo)
     return {
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      attribution: osm,
+      url: null,
+      attribution: 'Practice route diagram. Basemap not connected.',
     };
   if (!publicToken?.startsWith('pk.'))
     throw new Error(

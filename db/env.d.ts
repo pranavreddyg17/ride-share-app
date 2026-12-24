@@ -9,5 +9,6 @@ declare namespace Cloudflare {
     TWILIO_MESSAGING_SERVICE_SID?: string;
     KY_JOBS_TOKEN?: string;
     KY_PUBLIC_ORIGIN?: string;
+    KY_DONATION_URL?: string;
   }
 }

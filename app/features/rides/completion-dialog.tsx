@@ -30,6 +30,7 @@ export function CompletionDialog({
   const [at, setAt] = useState(() => localTime(new Date().toISOString()));
   const [source, setSource] = useState('');
   const [reason, setReason] = useState('');
+  const [dropoffOtp, setDropoffOtp] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -64,6 +65,7 @@ export function CompletionDialog({
                 verifiedWith: source,
                 reason,
                 confirmed,
+                dropoffOtp,
               });
               close();
             } catch (error) {
@@ -96,6 +98,19 @@ export function CompletionDialog({
                 { value: 'driver', label: 'Assigned driver' },
                 { value: 'in_person', label: 'I witnessed the drop-off' },
               ]}
+            />
+          </Field>
+          <Field
+            label="Key 2 from the receiving organization"
+            hint="The organization must confirm arrival and release this key. Recovery never skips the second handoff."
+          >
+            <input
+              required
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              value={dropoffOtp}
+              onChange={(e) => setDropoffOtp(e.target.value.replace(/\D/g, ''))}
             />
           </Field>
           <Field label="What happened?">

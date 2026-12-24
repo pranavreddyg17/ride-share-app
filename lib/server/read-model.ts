@@ -124,13 +124,14 @@ export async function state(c: Context): Promise<State> {
           ? rated.reduce((n, r) => n + (r.rating ?? 0), 0) / rated.length
           : 0,
       };
-      if (c.role === 'family')
+      if (c.role === 'family' || c.role === 'organization')
         return {
           ...summary,
           creditedHours: undefined,
           dob: '',
           email: '',
-          phone: contactableDrivers.has(d.id) ? d.phone : '',
+          phone:
+            c.role === 'family' && contactableDrivers.has(d.id) ? d.phone : '',
           licenseExpiry: '',
           insuranceExpiry: '',
           notes: '',
@@ -157,13 +158,17 @@ export async function state(c: Context): Promise<State> {
           (c.role === 'family' ? f.id === c.recordId : familyIds.has(f.id)),
       )
       .map((f) =>
-        c.role === 'driver'
+        c.role === 'driver' || c.role === 'organization'
           ? {
               ...f,
+              guardian: c.role === 'organization' ? '' : f.guardian,
               email: '',
               notes: '',
               emergency: '',
-              phone: contactableFamilies.has(f.id) ? f.phone : '',
+              phone:
+                c.role === 'driver' && contactableFamilies.has(f.id)
+                  ? f.phone
+                  : '',
             }
           : f,
       ),
@@ -171,6 +176,21 @@ export async function state(c: Context): Promise<State> {
       .map((r) => ({
         ...r,
         completion: c.role === 'admin' ? r.completion : undefined,
+        familySnapshot:
+          c.role === 'organization' && r.familySnapshot
+            ? { ...r.familySnapshot, guardian: '' }
+            : r.familySnapshot,
+        notes: c.role === 'organization' ? '' : r.notes,
+        feedback: c.role === 'organization' ? '' : r.feedback,
+        cancelReason: c.role === 'organization' ? '' : r.cancelReason,
+        dropoffVerifiedBy: c.role === 'admin' ? r.dropoffVerifiedBy : undefined,
+        dropoffOtp:
+          c.role === 'organization' &&
+          r.status === 'in_progress' &&
+          r.dropoffOtpExpiresAt &&
+          r.dropoffOtpExpiresAt > now()
+            ? r.dropoffOtp
+            : null,
         otp:
           c.role === 'family' &&
           r.status === 'arrived' &&
@@ -186,7 +206,8 @@ export async function state(c: Context): Promise<State> {
       .filter(
         (e) =>
           c.role === 'admin' ||
-          (e.ride_id &&
+          (c.role !== 'organization' &&
+            e.ride_id &&
             visibleRides.some((r) => r.id === e.ride_id) &&
             !(e.kind === 'service_credit' && c.role === 'family')),
       )

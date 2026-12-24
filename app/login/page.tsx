@@ -22,11 +22,14 @@ export default async function Login() {
         </div>
       </section>
       <section className="login-panel">
+        <a href="/" className="text-link" style={{ marginBottom: 24 }}>
+          KineticYouth website
+        </a>
         <h1>{user ? 'Your account' : 'Sign in'}</h1>
         <p>
           Rides, driver schedules, and service records.
           <br />
-          Use the email registered by your coordinator.
+          Sign in with the email approved by your coordinator.
         </p>
         <a
           className="btn primary"
@@ -49,8 +52,8 @@ export default async function Login() {
           <ArrowRight size={18} />
         </a>
         <p className="account-note">
-          Admin, driver, and family access is assigned by the coordinator.
-          Practice uses sample records.
+          Coordinator, driver, family, and organization access is assigned by
+          the coordinator. Practice uses sample records.
         </p>
         {user && (
           <p className="account-note">

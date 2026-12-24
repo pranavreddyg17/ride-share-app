@@ -10,14 +10,14 @@ export type AuthenticatedUser = {
 
 // Your identity gateway must strip these headers from client requests and add
 // verified values before forwarding traffic to the application.
-const USER_ID_HEADER = 'x-ky-authenticated-user-id';
-const USER_EMAIL_HEADER = 'x-ky-authenticated-user-email';
-const USER_FULL_NAME_HEADER = 'x-ky-authenticated-user-full-name';
+const USER_ID_HEADER = 'oai-authenticated-user-id';
+const USER_EMAIL_HEADER = 'oai-authenticated-user-email';
+const USER_FULL_NAME_HEADER = 'oai-authenticated-user-full-name';
 const USER_FULL_NAME_ENCODING_HEADER =
-  'x-ky-authenticated-user-full-name-encoding';
+  'oai-authenticated-user-full-name-encoding';
 const PERCENT_ENCODED_UTF8 = 'percent-encoded-utf-8';
-const SIGN_IN_PATH = process.env.KY_SIGN_IN_PATH ?? '/auth/sign-in';
-const SIGN_OUT_PATH = process.env.KY_SIGN_OUT_PATH ?? '/auth/sign-out';
+const SIGN_IN_PATH = '/signin-with-chatgpt';
+const SIGN_OUT_PATH = '/signout-with-chatgpt';
 const CALLBACK_PATH = '/callback';
 
 export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {

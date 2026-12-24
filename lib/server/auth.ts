@@ -30,7 +30,9 @@ export async function context(req: Request): Promise<Context> {
         ? 'driver'
         : requested === 'family'
           ? 'family'
-          : 'admin';
+          : requested === 'organization'
+            ? 'organization'
+            : 'admin';
     traceIdentity(req, {
       workspace,
       actorId: user.userId,
@@ -46,13 +48,22 @@ export async function context(req: Request): Promise<Context> {
       writes: [],
       after: [],
       role,
-      recordId: role === 'driver' ? 'd1' : role === 'family' ? 'f1' : null,
+      recordId:
+        role === 'driver'
+          ? 'd1'
+          : role === 'family'
+            ? 'f1'
+            : role === 'organization'
+              ? 'cac'
+              : null,
       name:
         role === 'driver'
           ? 'Aiden Mitchell'
           : role === 'family'
             ? 'Sarah Wilson'
-            : 'Alex Morgan',
+            : role === 'organization'
+              ? 'Community Activity Center'
+              : 'Alex Morgan',
       email: user.email,
     };
   }
@@ -102,16 +113,24 @@ export async function context(req: Request): Promise<Context> {
   if (!bound) throw new ApiError(403, 'This account needs coordinator review.');
   if (
     !member.grant_id ||
-    !['admin', 'driver', 'family'].includes(member.role) ||
+    !['admin', 'driver', 'family', 'organization'].includes(member.role) ||
     (member.role === 'admin' ? member.record_id !== null : !member.record_id)
   )
     throw new ApiError(403, 'This account needs coordinator review.');
   if (member.role !== 'admin') {
     const linked = await db()
       .prepare(
-        "SELECT id FROM records WHERE workspace='pilot' AND kind=? AND id=?",
+        "SELECT id FROM records WHERE workspace='pilot' AND kind=? AND id=? AND (?<>'organization' OR json_extract(data,'$.active')=1)",
       )
-      .bind(member.role === 'driver' ? 'drivers' : 'families', member.record_id)
+      .bind(
+        member.role === 'driver'
+          ? 'drivers'
+          : member.role === 'organization'
+            ? 'anchors'
+            : 'families',
+        member.record_id,
+        member.role,
+      )
       .first();
     if (!linked)
       throw new ApiError(403, 'This account needs coordinator review.');
@@ -183,6 +202,7 @@ export function canSeeRide(c: Context, r: Ride) {
   return (
     c.role === 'admin' ||
     (c.role === 'family' && c.recordId === r.familyId) ||
-    (c.role === 'driver' && c.recordId === r.driverId)
+    (c.role === 'driver' && c.recordId === r.driverId) ||
+    (c.role === 'organization' && c.recordId === r.dropoffId)
   );
 }

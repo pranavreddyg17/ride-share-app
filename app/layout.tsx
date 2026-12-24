@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Kinetic Youth | Community rides',
+  title: 'KineticYouth | Every student deserves a ride to their future',
   description:
     'Student transportation, ride coordination, and driver service records for North Texas.',
 };

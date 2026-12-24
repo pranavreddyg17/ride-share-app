@@ -2,6 +2,8 @@
 
 This release implements a supervised, approved-participant web pilot. Local tests alone do not establish readiness for transporting students. Finish these hosted and real-device checks before operational rides.
 
+> MVP update: see [MVP_HANDOFF.md](MVP_HANDOFF.md). Organization confirmation and Key 2 are now required for drop-off, including coordinator GPS recovery. Practice uses route diagrams without basemap tiles.
+
 ## 1. Hosting and release
 
 Deploy the application behind an identity-aware gateway. The pilot can be publicly reachable while real records remain protected by the application membership register. Verify `/api/state?mode=pilot` as the owner and then as an unregistered account; the latter must be denied. See [SERVICE_RECORDS.md](SERVICE_RECORDS.md) for credit policy, admin review and Excel export details.
